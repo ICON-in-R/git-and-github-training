@@ -1,0 +1,221 @@
+---
+title: "Branching, Merging, and Resolving Conflicts"
+author: "Nathan Green (UCL)"
+format:
+  pdf:
+    pdf-engine: xelatex
+    header-includes: |
+      \usepackage{fontawesome5}
+  revealjs:
+    slide-number: true
+    preview-links: auto
+---
+
+## Session Overview
+
+In **Session 3**, we saw how collaborators share work through a remote—and what happens when two people edit the same file.
+
+Today we keep things simple and practice **branching, merging, and resolving a merge conflict** in one local repository:
+
+1. **What is a branch?** & the 5 commands you need
+2. **Hands-on:** Create a branch and trigger a merge conflict
+3. **Hands-on:** Read the conflict markers and resolve it cleanly
+
+---
+
+## 1. Why Branch?
+
+**Branching** lets you take a safe detour from `main` to try an idea or edit a file without changing `main` until you are ready.
+
+```
+            C3   (update-title)
+           /
+C1 --- C2 --- C4 (main)
+```
+
+When you later combine the two branches with **`git merge`**:
+
+- If different files (or different lines) were edited, Git merges them **automatically**.
+- If the **same line** was edited on both branches, Git pauses and asks you to resolve a **merge conflict**.
+
+---
+
+## Core Commands
+
+```bash
+# List local branches (* marks your current branch)
+git branch
+
+# Create a new branch and switch to it
+git switch -c <branch-name>      # (classic: git checkout -b <branch-name>)
+
+# Switch to an existing branch
+git switch <branch-name>         # (classic: git checkout <branch-name>)
+
+# Merge another branch INTO your current branch
+git merge <branch-name>
+
+# Delete a branch once merged
+git branch -d <branch-name>
+```
+
+---
+
+## 2. Hands-On: Trigger a Merge Conflict ⚡
+
+Let's deliberately create a merge conflict in a small practice repo so you know exactly how to handle one when it happens for real.
+
+### Step 1: Set up a repo with one file on `main`
+
+```bash
+cd ~
+mkdir conflict-practice
+cd conflict-practice
+git init
+git branch -M main
+
+echo "# Collaborative Study" > study-notes.txt
+git add study-notes.txt
+git commit -m "Initial study notes"
+```
+
+---
+
+### Step 2: Edit the file on a new branch
+
+Create a branch called `update-title`, change line 1 of `study-notes.txt`, and commit:
+
+```bash
+git switch -c update-title
+
+echo "# UCL Collaborative Health Study" > study-notes.txt
+git add study-notes.txt
+git commit -m "Update study title on branch"
+```
+
+---
+
+### Step 3: Edit the *same line* on `main`
+
+Switch back to `main` (notice `study-notes.txt` switches back to `# Collaborative Study`!) and make a different edit to line 1:
+
+```bash
+git switch main
+
+echo "# ICON Clinical Study - Draft v2" > study-notes.txt
+git add study-notes.txt
+git commit -m "Update study title on main"
+```
+
+Now both `main` and `update-title` have changed line 1 in different ways:
+
+```
+         C2: "UCL Collaborative Health Study"   (update-title)
+        /
+C1 ----*
+        \
+         C3: "ICON Clinical Study - Draft v2"   (main)  <-- HEAD
+```
+
+---
+
+### Step 4: Merge and hit the conflict 💥
+
+From `main`, merge `update-title`:
+
+```bash
+git merge update-title
+```
+
+Git stops and reports a conflict:
+
+```text
+Auto-merging study-notes.txt
+CONFLICT (content): Merge conflict in study-notes.txt
+Automatic merge failed; fix conflicts and then commit the result.
+```
+
+---
+
+## 3. Reading the Conflict
+
+**Don't panic!** Git has simply paused the merge and marked the clash inside `study-notes.txt`.
+
+Check what happened:
+
+```bash
+git status
+cat study-notes.txt
+```
+
+Inside `study-notes.txt`, you will see Git's **conflict markers**:
+
+```text
+<<<<<<< HEAD
+# ICON Clinical Study - Draft v2
+=======
+# UCL Collaborative Health Study
+>>>>>>> update-title
+```
+
+| Marker | Meaning |
+| :--- | :--- |
+| `<<<<<<< HEAD` | Current version on `main` |
+| `=======` | Divider between the two versions |
+| `>>>>>>> update-title` | Incoming version from `update-title` |
+
+---
+
+## Resolving the Conflict (3 Steps)
+
+Resolving any merge conflict always follows the same **3 steps**:
+
+1. **Edit the file** (in VS Code, RStudio, Notepad, or terminal) to keep the final text you want—and **delete all three marker lines** (`<<<<<<<`, `=======`, `>>>>>>>`).
+2. **Stage the fixed file** with `git add` (this tells Git the conflict is resolved).
+3. **Commit the merge** with `git commit`.
+
+```bash
+# 1. Replace the file with the agreed final version (no conflict markers)
+echo "# UCL / ICON Collaborative Clinical Study" > study-notes.txt
+
+# 2. Mark the conflict as resolved
+git add study-notes.txt
+
+# 3. Complete the merge commit
+git commit -m "Merge update-title: combine study titles"
+```
+
+> **Tip:** Both **VS Code** and **RStudio** show clickable buttons (*Accept Current*, *Accept Incoming*, *Accept Both*) above conflicts. And if you ever want to cancel a merge halfway, run `git merge --abort`.
+
+---
+
+## Clean Up & View the Result
+
+Once merged, delete the old branch and inspect your commit graph:
+
+```bash
+git branch -d update-title
+git log --oneline --graph --all
+```
+
+🎉 **Done!** You have branched, merged, encountered a merge conflict, and resolved it cleanly.
+
+---
+
+## Summary: Command Cheat Sheet
+
+| Task | Command |
+| :--- | :--- |
+| **List branches** | `git branch` |
+| **Create & switch branch** | `git switch -c <name>` |
+| **Switch branch** | `git switch <name>` |
+| **Merge into current branch** | `git merge <name>` |
+| **Cancel a conflicted merge** | `git merge --abort` |
+| **Delete a merged branch** | `git branch -d <name>` |
+| **View branch graph** | `git log --oneline --graph --all` |
+
+---
+
+## Next Session Preview
+
+- Pushing branches to GitHub & opening **Pull Requests** for code review!

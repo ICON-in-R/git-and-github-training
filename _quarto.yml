@@ -14,6 +14,8 @@ website:
         text: Git Commands
       - href: 3-sharing-repos-and-remotes.qmd
         text: Sharing & Remotes
+      - href: 4-branching-and-merging.qmd
+        text: Branching & Merging
       - href: introduction_to_github_desktop.qmd
         text: GitHub Desktop
       - href: intro-to-git-presentation.qmd
